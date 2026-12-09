@@ -1,4 +1,4 @@
-// Logos de fim de ano — horário de Brasília (UTC-03:00).
+// Boas festas e logos de fim de ano — horário de Brasília (UTC-03:00).
 (() => {
     const end = Date.parse('2027-01-01T00:00:00-03:00');
     const logos = Array.from(document.querySelectorAll('img[data-seasonal-logo]'), image => ({
@@ -6,9 +6,54 @@
         regular: image.getAttribute('src'),
         seasonal: image.dataset.seasonalLogo
     }));
+    const dialog = document.getElementById('holidayDialog');
+    const snow = dialog.querySelector('.holiday-snow');
+    const sessionKey = 'crv-boas-festas-2026';
+    let shown = false;
     let timer;
 
-    function updateLogos() {
+    function hasSeenGreeting() {
+        try {
+            return sessionStorage.getItem(sessionKey) === '1';
+        } catch {
+            return false;
+        }
+    }
+
+    function showGreeting() {
+        if (shown || hasSeenGreeting()) {
+            return;
+        }
+
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            for (let index = 0; index < 24; index += 1) {
+                const flake = document.createElement('span');
+                flake.textContent = index % 4 === 0 ? '❄' : index % 4 === 2 ? '✧' : '•';
+                flake.style.setProperty('--flake-x', `${(index * 37 % 97) + 1}%`);
+                flake.style.setProperty('--flake-time', `${8 + index % 7}s`);
+                flake.style.setProperty('--flake-delay', `-${index * 1.73 % 12}s`);
+                flake.style.setProperty('--flake-size', `${index % 2 === 0 ? 11 + index % 5 : 6}px`);
+                snow.append(flake);
+            }
+        }
+
+        dialog.showModal();
+        shown = true;
+        try {
+            sessionStorage.setItem(sessionKey, '1');
+        } catch {
+            // The greeting remains limited to one display on this page.
+        }
+    }
+
+    dialog.addEventListener('click', event => {
+        if (event.target === dialog) {
+            dialog.close();
+        }
+    });
+    dialog.addEventListener('close', () => snow.replaceChildren());
+
+    function updateSeasonalContent() {
         clearTimeout(timer);
         const remaining = end - Date.now();
 
@@ -20,13 +65,16 @@
         }
 
         if (remaining > 0) {
-            timer = setTimeout(updateLogos, Math.min(remaining, 2_147_483_647));
+            timer = setTimeout(updateSeasonalContent, Math.min(remaining, 2_147_483_647));
+            showGreeting();
+        } else if (dialog.open) {
+            dialog.close();
         }
     }
 
-    updateLogos();
-    window.addEventListener('pageshow', updateLogos);
-    document.addEventListener('visibilitychange', updateLogos);
+    updateSeasonalContent();
+    window.addEventListener('pageshow', updateSeasonalContent);
+    document.addEventListener('visibilitychange', updateSeasonalContent);
 })();
 
 // ============================================

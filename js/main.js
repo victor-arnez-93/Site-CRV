@@ -1,3 +1,34 @@
+// Logos de fim de ano — horário de Brasília (UTC-03:00).
+(() => {
+    const end = Date.parse('2027-01-01T00:00:00-03:00');
+    const logos = Array.from(document.querySelectorAll('img[data-seasonal-logo]'), image => ({
+        image,
+        regular: image.getAttribute('src'),
+        seasonal: image.dataset.seasonalLogo
+    }));
+    let timer;
+
+    function updateLogos() {
+        clearTimeout(timer);
+        const remaining = end - Date.now();
+
+        for (const { image, regular, seasonal } of logos) {
+            const source = remaining > 0 ? seasonal : regular;
+            if (image.getAttribute('src') !== source) {
+                image.src = source;
+            }
+        }
+
+        if (remaining > 0) {
+            timer = setTimeout(updateLogos, Math.min(remaining, 2_147_483_647));
+        }
+    }
+
+    updateLogos();
+    window.addEventListener('pageshow', updateLogos);
+    document.addEventListener('visibilitychange', updateLogos);
+})();
+
 // ============================================
 // NAVEGAÇÃO & MENU MOBILE
 // ============================================

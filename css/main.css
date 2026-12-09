@@ -2412,7 +2412,7 @@ html:has(.holiday-dialog[open]) {
 .holiday-card {
     position: relative;
     width: min(100%, 460px);
-    padding: clamp(24px, 6vw, 42px);
+    padding: clamp(20px, 5vh, 34px) clamp(20px, 6vw, 40px);
     border: 1px solid rgb(14 165 233 / 50%);
     border-radius: 20px;
     background: var(--gradiente-escuro);
@@ -2420,22 +2420,36 @@ html:has(.holiday-dialog[open]) {
     text-align: center;
 }
 
+.holiday-logo {
+    width: clamp(68px, 13vh, 100px);
+    height: auto;
+    margin: 0 auto 12px;
+}
+
 .holiday-card h2 {
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     font-size: clamp(2rem, 7vw, 2.75rem);
     line-height: 1.1;
 }
 
 .holiday-card p {
     color: var(--cor-texto-secundario);
+    text-align: center;
+}
+
+#holidayMessage {
+    max-width: 36ch;
+    margin-inline: auto;
+    line-height: 1.55;
 }
 
 .holiday-card .holiday-signature {
-    margin: 14px 0 24px;
+    margin: 14px 0 20px;
     color: var(--cor-secundaria);
     font-family: var(--font-heading);
-    font-size: 1.2rem;
+    font-size: clamp(1rem, 4.8vw, 1.2rem);
     font-weight: 700;
+    text-wrap: balance;
 }
 
 .holiday-close {
